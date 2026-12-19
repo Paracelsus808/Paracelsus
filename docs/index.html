@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="The Rose of Paracelsus — one unified, device-agnostic core engine powering three distinct interfaces: a cyberpunk power deck, a frosted-glass workspace, and calm Android-made-easier help.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2307060c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23d4b483' stroke-width='2'/%3E%3Ccircle cx='32' cy='20' r='8' fill='none' stroke='%23ff6f9c' stroke-width='1.6'/%3E%3Ccircle cx='42.4' cy='38' r='8' fill='none' stroke='%235ef0de' stroke-width='1.6'/%3E%3Ccircle cx='21.6' cy='38' r='8' fill='none' stroke='%23d4b483' stroke-width='1.6'/%3E%3C/svg%3E">
+  <title>The Rose of Paracelsus · One Core, Three Companions</title>
+  <style>
+    :root {
+      --bg: #07060c;
+      --bg-2: #0d0b14;
+      --ink: #f6efe4;
+      --muted: #b9b0a4;
+      --line: rgba(232, 206, 160, 0.18);
+      --gold: #d4b483;
+      --gold-2: #f0d7a4;
+      --rose: #ff6f9c;
+      --cyan: #5ef0de;
+      --violet: #9b8cff;
+      --amber: #e8b56a;
+      --glass: rgba(255, 255, 255, 0.06);
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+      --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+      --font-body: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "SF Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
+      --accent: var(--rose);
+      --accent-2: var(--cyan);
+      --glow: rgba(255, 111, 156, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 700px at 50% -10%, rgba(255, 111, 156, 0.12), transparent 55%),
+        radial-gradient(900px 600px at 100% 20%, rgba(94, 240, 222, 0.08), transparent 50%),
+        radial-gradient(800px 500px at 0% 80%, rgba(212, 180, 131, 0.08), transparent 45%),
+        var(--bg);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    body[data-mode="willow"] {
+      --accent: #c9d7ff;
+      --accent-2: #8fd4ff;
+      --glow: rgba(143, 212, 255, 0.28);
+      background:
+        radial-gradient(1100px 700px at 50% -8%, rgba(143, 212, 255, 0.12), transparent 55%),
+        radial-gradient(800px 500px at 90% 30%, rgba(201, 215, 255, 0.08), transparent 50%),
+        #080b12;
+    }
+
+    body[data-mode="nexari"] {
+      --accent: #f0c27a;
+      --accent-2: #f3ddb0;
+      --glow: rgba(240, 194, 122, 0.28);
+      background:
+        radial-gradient(1100px 700px at 40% -8%, rgba(240, 194, 122, 0.14), transparent 55%),
+        radial-gradient(800px 500px at 100% 40%, rgba(232, 140, 96, 0.1), transparent 50%),
+        #100c0a;
+    }
+
+    .noise {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.07;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 4px);
+      mix-blend-mode: overlay;
+    }
+
+    a { color: var(--gold-2); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+    a:hover { color: #fff; }
+    :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+    .skip {
+      position: absolute;
+      left: 12px;
+      top: -40px;
+      background: #111;
+      color: #fff;
+      padding: 8px 12px;
+      z-index: 20;
+    }
+    .skip:focus { top: 12px; }
+
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; position: relative; z-index: 1; }
+
+    header.site {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(16px);
+      background: rgba(7, 6, 12, 0.72);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--font-display);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .brand-short { display: none; }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      box-shadow: 0 0 18px var(--glow);
+      background:
+        radial-gradient(circle at 50% 50%, transparent 28%, var(--gold) 29% 31%, transparent 32%),
+        radial-gradient(circle at 50% 22%, var(--rose) 0 8%, transparent 9%),
+        radial-gradient(circle at 74% 62%, var(--cyan) 0 8%, transparent 9%),
+        radial-gradient(circle at 26% 62%, var(--gold) 0 8%, transparent 9%);
+    }
+    .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .btn.primary {
+      border-color: color-mix(in srgb, var(--accent) 55%, white 10%);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 35%, transparent), rgba(255,255,255,0.04));
+      box-shadow: 0 0 24px var(--glow);
+    }
+    .btn.ghost { background: transparent; }
+
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 68px);
+      display: grid;
+      place-items: center;
+      padding: 48px 0 72px;
+      overflow: hidden;
+    }
+    .mandala-stage {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .mandala {
+      width: min(920px, 140vw);
+      height: min(920px, 140vw);
+      opacity: 0.92;
+      filter: drop-shadow(0 0 28px rgba(212, 180, 131, 0.18));
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 760px;
+      padding: 28px 18px 22px;
+      background: radial-gradient(ellipse at center, rgba(7,6,12,0.78) 0%, rgba(7,6,12,0.42) 55%, transparent 78%);
+    }
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(2.4rem, 7vw, 5.2rem);
+      line-height: 0.95;
+      margin: 14px 0 16px;
+      letter-spacing: -0.02em;
+    }
+    h1 span {
+      display: block;
+      background: linear-gradient(90deg, var(--gold-2), var(--rose), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lede {
+      color: var(--muted);
+      font-size: clamp(1.02rem, 2.2vw, 1.2rem);
+      max-width: 42rem;
+      margin: 0 auto 26px;
+    }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .spin-slow { transform-origin: 400px 400px; animation: spin 80s linear infinite; }
+    .spin-rev { transform-origin: 400px 400px; animation: spin 110s linear infinite reverse; }
+    .pulse { animation: pulse 6s ease-in-out infinite; }
+    .draw { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 8s ease forwards; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+
+    section { padding: 72px 0; scroll-margin-top: 88px; }
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .section-kicker {
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+    .section-lead { color: var(--muted); max-width: 46rem; margin: 0 0 28px; }
+
+    .switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .mode-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      min-height: 92px;
+    }
+    .mode-btn strong { display: block; font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 4px; }
+    .mode-btn span { color: var(--muted); font-size: 0.86rem; }
+    .mode-btn[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--accent) 70%, white 8%);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 12px 40px var(--glow);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    }
+
+    .preview-shell {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .copy-card, .device {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      box-shadow: var(--shadow);
+    }
+    .copy-card { padding: 26px; }
+    .copy-card h3 { font-family: var(--font-display); font-size: 1.7rem; margin: 0 0 8px; }
+    .copy-card p { color: var(--muted); }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--gold-2);
+      background: rgba(0,0,0,0.2);
+    }
+
+    .device {
+      padding: 18px;
+      min-height: 520px;
+      position: relative;
+      overflow: hidden;
+    }
+    .phone {
+      width: min(100%, 340px);
+      margin: 0 auto;
+      border-radius: 32px;
+      border: 1px solid rgba(255,255,255,0.12);
+      min-height: 484px;
+      overflow: hidden;
+      position: relative;
+      background: #09080f;
+    }
+
+    .preview { display: none; height: 100%; }
+    .preview.active { display: block; }
+
+    /* Rose preview */
+    .rose-ui {
+      min-height: 484px;
+      padding: 18px 16px 20px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255,111,156,0.16), transparent 42%),
+        linear-gradient(180deg, #120d18, #07060c);
+    }
+    .rose-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+    }
+    .wheel {
+      width: 230px;
+      height: 230px;
+      margin: 28px auto 12px;
+      position: relative;
+    }
+    .wheel svg { width: 100%; height: 100%; }
+    .petal {
+      cursor: pointer;
+      fill: rgba(94, 240, 222, 0.08);
+      stroke: rgba(212, 180, 131, 0.7);
+      stroke-width: 1.2;
+    }
+    .petal:hover, .petal.active { fill: rgba(255, 111, 156, 0.28); stroke: #ffd7a8; }
+    .wheel-core {
+      position: absolute;
+      inset: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gold-2);
+      background: rgba(7,6,12,0.72);
+      border: 1px solid rgba(212,180,131,0.4);
+      pointer-events: none;
+    }
+    .status-line {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      min-height: 2.6em;
+    }
+    .power-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(212,180,131,0.35);
+      background: rgba(255,255,255,0.03);
+      color: var(--ink);
+      width: 100%;
+      cursor: pointer;
+      font: inherit;
+    }
+    .power-deck {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(94, 240, 222, 0.06);
+      border: 1px solid rgba(94, 240, 222, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #c9fff6;
+    }
+    .power-deck.open { display: block; }
+
+    /* Willow preview */
+    .willow-ui {
+      min-height: 484px;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04)),
+        linear-gradient(135deg, #1a2438, #0d1422 55%, #182033);
+    }
+    .willow-side {
+      padding: 16px 10px;
+      border-right: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(18px);
+    }
+    .willow-side b {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: #d7e4ff;
+      margin-bottom: 12px;
+    }
+    .willow-side i {
+      display: block;
+      font-style: normal;
+      font-size: 0.72rem;
+      color: #c5d0e6;
+      padding: 8px 6px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+    .willow-side i.on { background: rgba(255,255,255,0.14); color: #fff; }
+    .willow-main { padding: 16px 14px; }
+    .glass-card {
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(16px);
+    }
+    .glass-card small { color: #c9d6ee; }
+    .ring-row { display: flex; gap: 8px; margin-top: 8px; }
+    .metric {
+      flex: 1;
+      border-radius: 12px;
+      padding: 8px;
+      background: rgba(8, 16, 28, 0.28);
+      font-size: 0.75rem;
+    }
+    .metric b { display: block; font-size: 1rem; }
+
+    /* Nexari preview */
+    .nexari-ui {
+      min-height: 484px;
+      padding: 18px 16px;
+      background:
+        linear-gradient(180deg, rgba(40, 24, 16, 0.28), rgba(16, 10, 8, 0.55)),
+        radial-gradient(circle at 20% 10%, #c9844a, transparent 36%),
+        radial-gradient(circle at 90% 80%, #7a3e2a, transparent 40%),
+        linear-gradient(160deg, #3a2418, #1a120e);
+    }
+    .nexari-ui h4 {
+      margin: 8px 0 6px;
+      font-size: 1.35rem;
+      font-family: var(--font-display);
+    }
+    .nexari-ui p { color: #f3e6d4; margin: 0 0 12px; }
+    .big-btn {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 12px;
+      margin-bottom: 8px;
+      background: rgba(255, 244, 230, 0.92);
+      color: #2a1b12;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+    }
+    .safe-card {
+      margin-top: 12px;
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255, 248, 236, 0.92);
+      color: #2b2118;
+    }
+    .safe-card strong { display: block; margin-bottom: 6px; }
+    .safe-card p { color: #4a3b2e; font-size: 0.9rem; }
+    .safe-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .safe-actions span {
+      background: #2f6f4e;
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .safe-actions span.alt { background: #6b5344; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      background: rgba(255,255,255,0.03);
+    }
+    .card h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.25rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .card.wide { grid-column: 1 / -1; }
+
+    .cta {
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 32px 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, var(--glow), transparent 55%),
+        rgba(255,255,255,0.03);
+    }
+    .cta p { color: var(--muted); max-width: 40rem; margin: 0 auto 18px; }
+    .cta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+
+    footer.site {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .switcher, .preview-shell, .grid { grid-template-columns: 1fr; }
+      .nav { gap: 10px; min-height: 60px; }
+      .nav-links { gap: 10px; flex-wrap: nowrap; }
+      .nav-links .hide-sm { display: none; }
+      .nav-links .btn { padding: 8px 12px; font-size: 0.86rem; }
+      .brand-full { display: none; }
+      .brand-short { display: inline; }
+      .hero { min-height: auto; padding-top: 28px; }
+      .device { min-height: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .spin-slow, .spin-rev, .pulse, .draw { animation: none; }
+      .draw { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body data-mode="rose">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="The Rose of Paracelsus">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-full">The Rose of Paracelsus</span>
+        <span class="brand-short">Paracelsus</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="hide-sm" href="#modes">Three interfaces</a>
+        <a class="hide-sm" href="#core">Core engine</a>
+        <a href="https://github.com/Paracelsus808/Paracelsus">GitHub</a>
+        <a class="btn primary" href="#waitlist">Early access</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="mandala-stage" aria-hidden="true">
+        <svg class="mandala" viewBox="0 0 800 800" role="img" aria-label="Animated Rose of Paracelsus Flower of Life mandala">
+          <defs>
+            <radialGradient id="roseGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff6f9c" stop-opacity="0.35"/>
+              <stop offset="55%" stop-color="#d4b483" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#07060c" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f0d7a4"/>
+              <stop offset="50%" stop-color="#ff6f9c"/>
+              <stop offset="100%" stop-color="#5ef0de"/>
+            </linearGradient>
+          </defs>
+          <circle cx="400" cy="400" r="360" fill="url(#roseGlow)"/>
+          <g class="spin-slow" fill="none" stroke="url(#goldStroke)" stroke-width="1.15" opacity="0.85">
+            <circle class="draw" cx="400" cy="400" r="46"/>
+            <circle cx="446" cy="400" r="46"/>
+            <circle cx="423" cy="439.8" r="46"/>
+            <circle cx="377" cy="439.8" r="46"/>
+            <circle cx="354" cy="400" r="46"/>
+            <circle cx="377" cy="360.2" r="46"/>
+            <circle cx="423" cy="360.2" r="46"/>
+            <circle cx="492" cy="400" r="46"/>
+            <circle cx="446" cy="479.6" r="46"/>
+            <circle cx="354" cy="479.6" r="46"/>
+            <circle cx="308" cy="400" r="46"/>
+            <circle cx="354" cy="320.4" r="46"/>
+            <circle cx="446" cy="320.4" r="46"/>
+            <circle cx="469" cy="439.8" r="46"/>
+            <circle cx="400" cy="479.6" r="46"/>
+            <circle cx="331" cy="439.8" r="46"/>
+            <circle cx="331" cy="360.2" r="46"/>
+            <circle cx="400" cy="320.4" r="46"/>
+            <circle cx="469" cy="360.2" r="46"/>
+            <circle cx="538" cy="400" r="46"/>
+            <circle cx="469" cy="519.4" r="46"/>
+            <circle cx="331" cy="519.4" r="46"/>
+            <circle cx="262" cy="400" r="46"/>
+            <circle cx="331" cy="280.6" r="46"/>
+            <circle cx="469" cy="280.6" r="46"/>
+            <circle cx="515" cy="439.8" r="46"/>
+            <circle cx="492" cy="479.6" r="46"/>
+            <circle cx="423" cy="519.4" r="46"/>
+            <circle cx="377" cy="519.4" r="46"/>
+            <circle cx="308" cy="479.6" r="46"/>
+            <circle cx="285" cy="439.8" r="46"/>
+            <circle cx="285" cy="360.2" r="46"/>
+            <circle cx="308" cy="320.4" r="46"/>
+            <circle cx="377" cy="280.6" r="46"/>
+            <circle cx="423" cy="280.6" r="46"/>
+            <circle cx="492" cy="320.4" r="46"/>
+            <circle cx="515" cy="360.2" r="46"/>
+          </g>
+          <g class="spin-rev pulse" fill="none" stroke="#f0d7a4" stroke-width="1.4" opacity="0.7">
+            <circle cx="400" cy="400" r="168"/>
+            <circle cx="400" cy="400" r="214"/>
+            <circle cx="400" cy="400" r="268"/>
+            <path d="M400 132 L430 232 L536 232 L452 292 L484 392 L400 332 L316 392 L348 292 L264 232 L370 232 Z"/>
+            <path d="M400 668 L370 568 L264 568 L348 508 L316 408 L400 468 L484 408 L452 508 L536 568 L430 568 Z"/>
+          </g>
+          <g class="spin-slow" fill="none" stroke="#5ef0de" stroke-width="0.8" opacity="0.45">
+            <polygon points="400,118 644,259 644,541 400,682 156,541 156,259"/>
+            <polygon points="400,168 600,284 600,516 400,632 200,516 200,284"/>
+            <circle cx="400" cy="400" r="312"/>
+          </g>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Alchemical deck · Local-first core</p>
+        <h1>The Rose of <span>Paracelsus</span></h1>
+        <p class="lede">One unified, device-agnostic engine. Three distinct interfaces. Local AI Token-Saver routing, KDE Connect LAN pairing, and complexity that stays hidden until you ask for it.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#modes">Preview the three modes</a>
+          <a class="btn ghost" href="https://github.com/Paracelsus808/Paracelsus">View the repository</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes">
+      <div class="wrap">
+        <p class="section-kicker">Interactive mode switcher</p>
+        <h2>One core. Three UI philosophies.</h2>
+        <p class="section-lead">Switch modes to preview how the same private engine can feel like a cyberpunk power deck, a serene frosted-glass workspace, or calm everyday Android help.</p>
+
+        <div class="switcher" role="tablist" aria-label="Interface modes">
+          <button class="mode-btn" role="tab" id="tab-rose" aria-controls="panel-rose" aria-selected="true" aria-pressed="true" data-mode="rose">
+            <strong>The Rose of Paracelsus</strong>
+            <span>Cyberpunk Flipper-style power deck</span>
+          </button>
+          <button class="mode-btn" role="tab" id="tab-willow" aria-controls="panel-willow" aria-selected="false" aria-pressed="false" data-mode="willow">
+            <strong>Willow Pro</strong>
+            <span>Frosted-glass futuristic workspace</span>
+          </button>
+          <button class="mode-btn" role="tab" id="tab-nexari" aria-controls="panel-nexari" aria-selected="false" aria-pressed="false" data-mode="nexari">
+            <strong>Nexari Dad</strong>
+            <span>Warm, scam-safe Android made easier</span>
+          </button>
+        </div>
+
+        <div class="preview-shell">
+          <article class="copy-card" id="mode-copy">
+            <h3>The Rose of Paracelsus</h3>
+            <p>A Flipper-inspired cyborg deck with the Flower of Life radial wheel, voice-first control, and local AI Token-Saver offload. Deep diagnostics live in a strictly opt-in Power Deck that stays hidden until a deliberate toggle.</p>
+            <div class="pills">
+              <span class="pill">Flower of Life radial wheel</span>
+              <span class="pill">Token-Saver local AI</span>
+              <span class="pill">Opt-in Power Deck</span>
+              <span class="pill">KDE Connect LAN</span>
+            </div>
+          </article>
+
+          <div class="device">
+            <div class="phone">
+              <div class="preview active" id="panel-rose" role="tabpanel" aria-labelledby="tab-rose">
+                <div class="rose-ui">
+                  <div class="rose-top"><span>ROSE DECK</span><span>LOCAL · ARMED</span></div>
+                  <div class="wheel" aria-label="Flower of Life radial wheel preview">
+                    <svg viewBox="0 0 230 230">
+                      <g id="petals"></g>
+                      <circle cx="115" cy="115" r="34" fill="none" stroke="#d4b483" stroke-width="1.2"/>
+                    </svg>
+                    <div class="wheel-core">FLOWER<br>OF LIFE</div>
+                  </div>
+                  <p class="status-line" id="wheel-status">Flick a petal. Voice, LAN pairing, and local routing stay one gesture away.</p>
+                  <button class="power-toggle" id="power-toggle" type="button" aria-expanded="false">
+                    <span>Power Deck</span>
+                    <span>Hidden · tap to opt in</span>
+                  </button>
+                  <div class="power-deck" id="power-deck">diag · model route · lan peers · token budget<br>advanced tools stay off the default surface</div>
+                </div>
+              </div>
+
+              <div class="preview" id="panel-willow" role="tabpanel" aria-labelledby="tab-willow" hidden>
+                <div class="willow-ui">
+                  <aside class="willow-side">
+                    <b>WILLOW</b>
+                    <i class="on">Today</i>
+                    <i>Voice</i>
+                    <i>Wellness</i>
+                    <i>Devices</i>
+                    <i>Drawers</i>
+                  </aside>
+                  <div class="willow-main">
+                    <div class="glass-card">
+                      <small>NavigationSplitView</small>
+                      <div>Good morning. Your day is light until noon.</div>
+                    </div>
+                    <div class="glass-card">
+                      <small>Galaxy Ring + Health Connect</small>
+                      <div class="ring-row">
+                        <div class="metric"><b>7h 42m</b>Sleep</div>
+                        <div class="metric"><b>Steady</b>Recovery</div>
+                      </div>
+                    </div>
+                    <div class="glass-card">
+                      <small>Power layer</small>
+                      <div>Hidden until you deliberately open it.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="preview" id="panel-nexari" role="tabpanel" aria-labelledby="tab-nexari" hidden>
+                <div class="nexari-ui">
+                  <h4>Good afternoon</h4>
+                  <p>Ask out loud. Large buttons. Your wallpaper stays yours.</p>
+                  <button class="big-btn" type="button">Talk to Nexari</button>
+                  <button class="big-btn" type="button">Family check-in</button>
+                  <button class="big-btn" type="button">Home devices</button>
+                  <div class="safe-card">
+                    <strong>Your VPN is hiding your phone from the local network.</strong>
+                    <p>This is a calm heads-up, not a scare. Allow LAN or split tunneling lets home devices see each other again.</p>
+                    <div class="safe-actions">
+                      <span>Open Settings</span>
+                      <span class="alt">Learn more</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="core">
+      <div class="wrap">
+        <p class="section-kicker">Core highlights</p>
+        <h2>Private by default. Powerful on purpose.</h2>
+        <p class="section-lead">Every companion shares the same engine: local-first where it can be, plain-language when the network gets confusing, and quiet until you opt into more.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>Unified device-agnostic core</h3>
+            <p>Owner-paired control across desktop and mobile without vendor lock-in. The interface can change. The engine stays consistent.</p>
+          </article>
+          <article class="card">
+            <h3>Token-Saver local AI routing</h3>
+            <p>Routine prompts offload to local models, including an Ollama-friendly path, so everyday work stays fast and cheaper. Heavier reasoning routes to the model that fits.</p>
+          </article>
+          <article class="card">
+            <h3>KDE Connect LAN pairing</h3>
+            <p>Talk to your own computers over the local network. Fast, private, and free of unnecessary cloud relays.</p>
+          </article>
+          <article class="card">
+            <h3>Plain-language VPN / LAN heads-up</h3>
+            <p>“Your VPN is hiding your phone from the local network.” One tap to settings, plus a short explanation of Allow LAN and split tunneling.</p>
+          </article>
+          <article class="card wide">
+            <h3>Strictly opt-in complexity</h3>
+            <p>Advanced, hacker-tier, and diagnostic controls stay hidden by default. The Rose keeps a Power Deck. Willow Pro keeps a power layer. Nexari Dad keeps the surface calm. Depth appears only when you deliberately ask for it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist">
+      <div class="wrap">
+        <div class="cta">
+          <p class="section-kicker">Early access</p>
+          <h2>Watch the repo. Paid builds come next.</h2>
+          <p>This page collects nothing. No forms, no trackers, no third-party scripts. Follow the public repository for the open base, then use the placeholder storefront link when paid Pro and Supporter packs go live.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="https://github.com/Paracelsus808/Paracelsus">github.com/Paracelsus808/Paracelsus</a>
+            <a class="btn" href="#waitlist">#waitlist</a>
+            <a class="btn ghost" href="#waitlist" title="Replace this placeholder when the storefront is live">[your-gumroad-or-itch-link]</a>
+          </div>
+          <p class="note">Placeholder CTA only. Swap in the live Gumroad, Lemon Squeezy, or Itch.io URL before posting. Brand handle: <span class="mono">Paracelsus808</span>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap foot">
+      <div>The Rose of Paracelsus · Willow Pro · Nexari Dad</div>
+      <div>Built by Paracelsus808 · Zero tracking · Local-first</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var copy = {
+        rose: {
+          title: "The Rose of Paracelsus",
+          body: "A Flipper-inspired cyborg deck with the Flower of Life radial wheel, voice-first control, and local AI Token-Saver offload. Deep diagnostics live in a strictly opt-in Power Deck that stays hidden until a deliberate toggle.",
+          pills: ["Flower of Life radial wheel", "Token-Saver local AI", "Opt-in Power Deck", "KDE Connect LAN"]
+        },
+        willow: {
+          title: "Willow Pro",
+          body: "A serene frosted-glass workspace with native-style NavigationSplitView sidebars and drawers, Galaxy Ring + Health Connect wellness awareness, and a power layer that stays strictly opt-in.",
+          pills: ["Frosted glass", "NavigationSplitView", "Galaxy Ring + Health Connect", "Opt-in power layer"]
+        },
+        nexari: {
+          title: "Nexari Dad",
+          body: "Warm, calm, native-looking Android-made-easier with personal wallpaper support, voice-first everyday help, and crystal-clear anti-scam-safe VPN/LAN guidance.",
+          pills: ["Personal wallpaper", "Voice-first help", "Anti-scam-safe copy", "Calm VPN/LAN heads-up"]
+        }
+      };
+
+      var buttons = Array.prototype.slice.call(document.querySelectorAll(".mode-btn"));
+      var panels = {
+        rose: document.getElementById("panel-rose"),
+        willow: document.getElementById("panel-willow"),
+        nexari: document.getElementById("panel-nexari")
+      };
+      var copyRoot = document.getElementById("mode-copy");
+
+      function setMode(mode) {
+        document.body.setAttribute("data-mode", mode);
+        buttons.forEach(function (btn) {
+          var on = btn.getAttribute("data-mode") === mode;
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        Object.keys(panels).forEach(function (key) {
+          var active = key === mode;
+          panels[key].classList.toggle("active", active);
+          if (active) panels[key].removeAttribute("hidden");
+          else panels[key].setAttribute("hidden", "");
+        });
+        var data = copy[mode];
+        copyRoot.querySelector("h3").textContent = data.title;
+        copyRoot.querySelector("p").textContent = data.body;
+        copyRoot.querySelector(".pills").innerHTML = data.pills.map(function (p) {
+          return '<span class="pill">' + p + "</span>";
+        }).join("");
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () { setMode(btn.getAttribute("data-mode")); });
+      });
+
+      var petals = document.getElementById("petals");
+      var labels = ["Voice", "LAN", "Local AI", "Macros", "Status", "Pair"];
+      var cx = 115, cy = 115, r = 62;
+      labels.forEach(function (label, i) {
+        var angle = (Math.PI / 3) * i - Math.PI / 2;
+        var x = cx + Math.cos(angle) * r;
+        var y = cy + Math.sin(angle) * r;
+        var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("class", "petal");
+        c.setAttribute("cx", x.toFixed(1));
+        c.setAttribute("cy", y.toFixed(1));
+        c.setAttribute("r", "28");
+        c.setAttribute("tabindex", "0");
+        c.setAttribute("role", "button");
+        c.setAttribute("aria-label", label);
+        function activate() {
+          Array.prototype.forEach.call(petals.querySelectorAll(".petal"), function (p) { p.classList.remove("active"); });
+          c.classList.add("active");
+          document.getElementById("wheel-status").textContent = label + " ready on the Rose deck.";
+        }
+        c.addEventListener("click", activate);
+        c.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+        });
+        petals.appendChild(c);
+      });
+
+      var toggle = document.getElementById("power-toggle");
+      var deck = document.getElementById("power-deck");
+      toggle.addEventListener("click", function () {
+        var open = deck.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.querySelector("span:last-child").textContent = open ? "Visible · tap to hide" : "Hidden · tap to opt in";
+      });
+    })();
+  </script>
+</body>
+</html>
