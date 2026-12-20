@@ -20,3 +20,10 @@ One unified, device-agnostic AI engine powering three distinct interfaces — bu
 - `app_store_descriptions.md` — Store-ready taglines, short pitches, and full feature blurbs for all three apps.
 - `vertical_ad_scripts.md` — Five 15–30 second 9:16 vertical ad scripts in a warm, natural voiceover style.
 - `social_distribution_plan.md` — Indie distribution guide and weekly posting cadence.
+
+
+## Support Open Mental Health & Psychedelic Research (MAPS)
+
+The Rose of Paracelsus Supports MAPS. If you'd like to support open mental health and psychedelic-assisted therapy research, you can donate directly to MAPS (Multidisciplinary Association for Psychedelic Studies, a 501(c)(3) nonprofit, EIN 59-2751953). 100% goes directly 
+to MAPS, with automatic tax receipts:
+https://www.every.org/maps/f/the-rose-of-paracelsus
